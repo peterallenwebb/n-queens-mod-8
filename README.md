@@ -1,14 +1,17 @@
-# Divisibility of the n-queens count by eight
+# Divisibility of the n-queens count by four and eight
 
-For every odd $n \ge 7$, the number $Q(n)$ of placements of $n$ mutually
-non-attacking queens on an $n \times n$ chessboard is divisible by eight.
-The result also holds separately for each possible number of white queens,
+Let $Q(n)$ count placements of $n$ mutually non-attacking queens on an
+$n \times n$ chessboard. For every $n \ge 6$, **four divides $Q(n)$**.
+For odd $n \ge 7$, **eight divides $Q(n)$**.
+The latter result also holds separately for each possible number of white queens,
 where a square is white if its zero-based row and column sum to an even number.
 
-The two theorems are in [Queens.lean](Queens.lean). Their statements in the
-`Queens` namespace are
+Import [Queens](Queens.lean) to access all three theorems in the `Queens` namespace.
 
 ```lean
+theorem four_dvd_numQueens {n : ℕ} (hn : 6 ≤ n) :
+    4 ∣ Green97.numQueens n
+
 theorem eight_dvd_numQueens {n : ℕ} (ho : Odd n) (hn : 7 ≤ n) :
     8 ∣ Green97.numQueens n
 
@@ -36,9 +39,36 @@ pinned Linux Lean toolchain includes all three tools.
 
 ## Proof guide
 
-The proof follows the manuscript *The number of solutions of the n-queens
-problem is divisible by 8 for odd n ≥ 7*. Write $H$ and $R$ for the counts
-of solutions invariant under the half turn and the quarter turn respectively.
+Write $H$ and $R$ for the counts of solutions invariant under the half turn
+and the quarter turn respectively. Both proofs use $Q \equiv H \pmod{8}$,
+proved for all $n \ge 2$ in [Orbits](Queens/Orbits.lean) (`QH_all`).
+
+### Four divides Q(n) for all n ≥ 6
+
+[Four](Queens/Four.lean) adapts the border argument in
+[Hugo Nielsen's proof, Theorem 1 and §3](https://arxiv.org/abs/2601.05856).
+The proof works for both parities and is independent of the mod-8 theorem.
+
+Among half-turn invariant solutions, those without quarter-turn symmetry
+come in groups of four under row reversal and transposition. The two
+reflections commute on these boards, and their product acts as a quarter turn.
+None of the three nonidentity operations can fix such a board.
+
+For a quarter-turn invariant solution, split the queens into those on the
+border and those in the interior. Reflect either part, both, or neither.
+Every row, column or diagonal through a reflected queen already passes through
+one of its four rotations, so the two parts still cannot attack each other.
+The first and last rows supply at least two border queens. The four sides
+hold at most four queens, leaving at least two inside for $n \ge 6$.
+Neither part can be fixed by a reflection, so the four choices give four
+distinct solutions. Thus both $R$ and $H-R$ are divisible by four, and so is $Q$.
+
+The [audit](Audit.lean) checks $Q(5)=10$ and $Q(6)=4$ by kernel reduction.
+
+### Eight divides Q(n) for odd n ≥ 7
+
+This proof follows the manuscript *The number of solutions of the n-queens
+problem is divisible by 8 for odd n ≥ 7*.
 
 | Step | Where to read it |
 | --- | --- |
@@ -50,11 +80,9 @@ of solutions invariant under the half turn and the quarter turn respectively.
 | Four-square orbits and diagonal constraints | [Tiles](Queens/Tiles.lean) represents an unordered pair by increasing positive distances from the center. A Boolean chooses its orientation. |
 | From pairs to boards and back | [Assemble](Queens/Assemble.lean) proves safety and computes the white count. [Recover](Queens/Recover.lean) recovers the pair and orientation from each orbit's uniquely determined southeast queen. |
 | $R(4k+1)=2^kP(k)$ and $R(4k+3)=0$ | [Pairing](Queens/Pairing.lean) proves the bijection, counts independent orientations, and checks $P(2)=0$ by kernel reduction on pairs from $\{1,2,3,4\}$. |
-| Both divisibility theorems | [Queens](Queens.lean) specializes a single proof with an arbitrary predicate on the number of white queens. |
+| Both mod-8 theorems | [Queens](Queens.lean) specializes a single proof with an arbitrary predicate on the number of white queens. |
 
-The first congruence holds for all $n \ge 2$ without a color restriction
-(`QH_all`). The new symmetry needs odd $n$, and the color bounds require
-$n \ge 7$. The kernel checks $Q(5)=10$ in the audit.
+The color symmetry needs odd $n$, and the color bounds require $n \ge 7$.
 
 ## Sources and license
 

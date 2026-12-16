@@ -153,6 +153,15 @@ theorem QH_all (hn : 2 ≤ n) : Green97.numQueens n ≡ halves n (fun _ => True)
   rw [← e]
   exact QH hn _ (fun _ hs g => ⟨isSolution_smul g hs.1, trivial⟩)
 
+/-- Separate the quarter-turn fixed solutions before counting the remaining orbits. -/
+theorem halves_split (n : ℕ) (c : ℕ → Prop) :
+    halves n c = quarters n c + count (fun s : Board n => (Good c s ∧ H s) ∧ ¬ R s) := by
+  have pred : (fun s : Board n => (Good c s ∧ H s) ∧ R s) = (fun s => Good c s ∧ R s) := by
+    funext s
+    exact propext ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.half_fixed⟩, h.2⟩⟩
+  unfold halves quarters
+  rw [count_split _ R, pred]
+
 /-- On the half-turn locus away from the quarter-turn locus, Γ acts freely. -/
 theorem HR (ho : Odd n) (hn : 7 ≤ n) (c : ℕ → Prop) :
     halves n c ≡ quarters n c [MOD 8] := by
@@ -164,12 +173,8 @@ theorem HR (ho : Odd n) (hn : 7 ≤ n) (c : ℕ → Prop) :
       h.2 (by subst g; rwa [move_rot] at e)))
   have sz : Nat.card Gamma = 8 := by rw [Nat.card_eq_fintype_card]; decide
   rw [sz] at d
-  have pred : (fun s : Board n => (Good c s ∧ H s) ∧ R s) = (fun s => Good c s ∧ R s) := by
-    funext s
-    exact propext ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.half_fixed⟩, h.2⟩⟩
-  unfold halves quarters
-  rw [count_split _ R, pred]
-  simpa [count, quarters] using (Nat.ModEq.refl (quarters n c)).add d.modEq_zero_nat
+  rw [halves_split]
+  simpa [count] using (Nat.ModEq.refl (quarters n c)).add d.modEq_zero_nat
 
 /-- On the quarter-turn locus, just the two independent color reflections act freely. -/
 theorem four_dvd_quarters (ho : Odd n) (hn : 7 ≤ n) (c : ℕ → Prop) :

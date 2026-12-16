@@ -1,8 +1,12 @@
 module
+public import Queens.Four
 public import Queens.Pairing
 
 /-!
-# Eight divides the n-queens count for odd n ≥ 7
+# Divisibility of the n-queens count by four and eight
+
+`Queens.Four` proves Nielsen's theorem for all n ≥ 6.
+The results below strengthen it for odd n ≥ 7.
 
 The orbit arguments and the pairing formula both work with an arbitrary
 restriction on the number of queens on white squares. We specialize this
